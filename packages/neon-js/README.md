@@ -1,6 +1,6 @@
 # @neondatabase/neon-js
 
-> **⚠️ Deprecated: `@neondatabase/neon-js` is no longer maintained.** Use [`@neon/neon-js`](https://github.com/neondatabase/neon-pkgs) instead. The Supabase-style `createClient` is now at `@neon/neon-js/supabase`, and the `gen-types` CLI was dropped. See [neondatabase/neon-pkgs](https://github.com/neondatabase/neon-pkgs).
+> **⚠️ Deprecated: `@neondatabase/neon-js` is no longer maintained.** Use [`@neon/neon-js`](https://github.com/neondatabase/neon-pkgs) instead. The Supabase-style `createClient` is now at `@neon/neon-js/supabase`, the `gen-types` CLI was dropped, and the UI subpaths (`auth/react/ui`, `auth/react/ui/server`, `ui/css`, `ui/tailwind`) were removed in favour of [Better Auth UI](https://neon.com/docs/auth/reference/ui-components) (`@better-auth-ui/react`). See [neondatabase/neon-pkgs](https://github.com/neondatabase/neon-pkgs).
 
 [![npm version](https://img.shields.io/npm/v/@neondatabase/neon-js.svg)](https://www.npmjs.com/package/@neondatabase/neon-js)
 [![npm downloads](https://img.shields.io/npm/dm/@neondatabase/neon-js.svg)](https://www.npmjs.com/package/@neondatabase/neon-js)

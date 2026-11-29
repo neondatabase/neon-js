@@ -4,8 +4,8 @@
 >
 > | Deprecated package | Replacement |
 > | --- | --- |
-> | `@neondatabase/auth` | [`@neon/auth`](https://github.com/neondatabase/neon-pkgs) (same subpaths, e.g. `@neon/auth/next`) |
-> | `@neondatabase/neon-js` | [`@neon/neon-js`](https://github.com/neondatabase/neon-pkgs) (the Supabase-style `createClient` is at `@neon/neon-js/supabase`; the `gen-types` CLI was dropped) |
+> | `@neondatabase/auth` | [`@neon/auth`](https://github.com/neondatabase/neon-pkgs) (most subpaths carry over, e.g. `@neon/auth/next`; the UI subpaths (`react/ui`, `react/ui/server`, `ui/css`, `ui/tailwind`) were removed in favour of [Better Auth UI](https://neon.com/docs/auth/reference/ui-components) (`@better-auth-ui/react`)) |
+> | `@neondatabase/neon-js` | [`@neon/neon-js`](https://github.com/neondatabase/neon-pkgs) (the Supabase-style `createClient` is at `@neon/neon-js/supabase`; the `gen-types` CLI was dropped; the UI subpaths (`auth/react/ui`, `auth/react/ui/server`, `ui/css`, `ui/tailwind`) were removed in favour of [Better Auth UI](https://neon.com/docs/auth/reference/ui-components) (`@better-auth-ui/react`)) |
 > | `@neondatabase/postgrest-js` | [`@neon/postgrest-js`](https://github.com/neondatabase/neon-pkgs) |
 > | `@neondatabase/auth-ui` | No successor. Use [Better Auth UI](https://neon.com/docs/auth/reference/ui-components) (`@better-auth-ui/react`). |
 

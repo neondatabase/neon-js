@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Deprecated
 
-- **`@neondatabase/neon-js` is deprecated** and this is its final release. Use [`@neon/neon-js`](https://github.com/neondatabase/neon-pkgs) instead. The Supabase-style `createClient` is now at `@neon/neon-js/supabase`, and the `gen-types` CLI was dropped.
+- **`@neondatabase/neon-js` is deprecated** and this is its final release. Use [`@neon/neon-js`](https://github.com/neondatabase/neon-pkgs) instead. The Supabase-style `createClient` is now at `@neon/neon-js/supabase`, the `gen-types` CLI was dropped, and the UI subpaths (`auth/react/ui`, `auth/react/ui/server`, `ui/css`, `ui/tailwind`) were removed in favour of [Better Auth UI](https://neon.com/docs/auth/reference/ui-components) (`@better-auth-ui/react`).
 
 ### Changed
 
