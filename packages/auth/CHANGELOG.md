@@ -8,24 +8,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1-beta] - 2026-12-01
+
+### Deprecated
+
+- **`@neondatabase/auth` is deprecated** and this is its final release. Use [`@neon/auth`](https://github.com/neondatabase/neon-pkgs) instead; most subpaths carry over (e.g. `@neon/auth/next`), but the UI subpaths (`react/ui`, `react/ui/server`, `ui/css`, `ui/tailwind`) were removed in favour of [Better Auth UI](https://neon.com/docs/auth/reference/ui-components) (`@better-auth-ui/react`).
+
 ### Added
 
-- **OAuth provider client plugin**: every client (`createAuthClient()` and the Next.js `createAuthClient()`) now includes the Better Auth OAuth provider client dependency `@better-auth/oauth-provider` at `~1.7.16` for the login and consent pages of a Neon Auth project acting as an OAuth provider. The client exposes `oauth2.*`; `createNeonAuth()` and `createAuthServer()` expose the session-cookie user actions that Neon routes under `oauth2`: `consent`, `continue`, `publicClient`, `publicClientPrelogin`, `getConsent`, `getConsents`, `updateConsent` and `deleteConsent`. Client management is rejected by Neon for end users.
 - **Phone number methods on `createNeonAuth()`**: The server-side auth object now exposes **`signIn.phoneNumber()`** and **`phoneNumber.sendOtp()`**, **`phoneNumber.verify()`**, **`phoneNumber.requestPasswordReset()`** and **`phoneNumber.resetPassword()`**. `signIn.phoneNumber()` and `phoneNumber.verify()` set the session cookies the same way as `signIn.email()`. Requires the phone number plugin to be enabled on the Neon Auth project.
 
 ### Fixed
 
-- **`/oauth2/token` is no longer answered from the session cache**: the client treated any URL containing `/token` as a `getSession` request. Requests to `/oauth2/token` (and every other `/oauth2/` path) now always reach the server.
-- **OAuth client key rotation is recognized**: `client/rotate-keys`, added by `@better-auth/oauth-provider@1.7.16`, is included in the OAuth provider endpoint surface.
 - **Server `revokeOtherSessions()`, `emailOtp.resetPassword()` and `jwks()` call the right endpoints**: they requested `revoke-all-sessions`, `email-otp/passcode` and `jwt`, none of which exists in Better Auth or Neon Auth, so all three always failed. They now request `revoke-other-sessions`, `email-otp/reset-password` and `.well-known/jwks.json`. `verifyEmail()` now uses `GET` (token in the query string), and `admin.listUserSessions()` and `organization.checkSlug()` now use `POST`, matching Better Auth; they used the wrong HTTP method and were rejected.
+- **OAuth provider routes are classified relative to the Better Auth base path**: the client skips the session cache for every request under `/oauth2/` relative to the configured `baseURL` path (or `basePath`, `/api/auth` by default), instead of matching a fixed list of OAuth provider endpoint names. OAuth provider routes added in later plugin versions always reach the server, and an `oauth2` segment inside the base path itself (for example a database named `oauth2`) does not mark other Better Auth routes as OAuth routes.
+- **OAuth client key rotation is recognized**: `client/rotate-keys`, added by `@better-auth/oauth-provider@1.7.16`, is part of the documented OAuth provider surface and, like the other client management endpoints, is rejected by Neon for end users.
+
+### Changed
+
+- **Better Auth `1.7.6` → `1.7.16`** (`better-auth`, `@better-auth/core`, `@better-auth/oauth-provider`), aligning the SDK with the Better Auth version used by the Neon Auth server and `@neon/auth`. This clears GHSA-965c-763c-88jm (critical) and GHSA-r4xp-prcw-77qf (high), both fixed in `better-auth` `1.7.7`.
+- **`zod` `4.5.4` → `4.6.6`**, clearing GHSA-mrhx-c7xc-m3w5 (high).
+- **Better Auth dependencies use compatible ranges**: published dependencies use `better-auth`, `@better-auth/core` and `@better-auth/oauth-provider` at `~1.7.16`, `better-call` at `~1.4.5` (was `1.4.0`), and `@better-auth/utils` at `^0.5.1` (was `0.4.2`); `@better-fetch/fetch` is pinned to exactly `1.3.3` (was `1.3.2`), as required by Better Auth core. Installs can float to newer compatible 1.7.x patches, so consumers can deduplicate these dependencies with Better Auth UI and other Better Auth packages.
+- **`BETTER_AUTH_VERSION` reports the supported range floor**: `X-Neon-Client-Info` sends the floor of the SDK's Better Auth dependency range, currently `1.7.16`, rather than the version installed in the consuming application. This remains a bare `major.minor.patch` value for the Neon Auth compatibility gate.
+- **`@neondatabase/auth-ui` dependency → `0.4.1-beta`**, which accepts `@neondatabase/auth` `0.7.x` as its peer.
+- **Development only**: the `next` dev dependency used by the test suite moves to `16.4.1` (GHSA-2464-fhr4-w9xw, GHSA-673q-mjm6-r5xr, GHSA-p3m5-59mp-jv5r). The optional `next` peer range (`>=16.0.0`) is unchanged; Next.js apps should upgrade to `16.4.1` or later.
+
+## [0.7.0-beta] - 2026-10-21
+
+### Added
+
+- **OAuth provider client plugin**: every client (`createAuthClient()` and the Next.js `createAuthClient()`) now includes the Better Auth OAuth provider client (`@better-auth/oauth-provider`, pinned to `1.7.6`) for the login and consent pages of a Neon Auth project acting as an OAuth provider. The client exposes `oauth2.*`; `createNeonAuth()` and `createAuthServer()` expose the session-cookie user actions that Neon routes under `oauth2`: `consent`, `continue`, `publicClient`, `publicClientPrelogin`, `getConsent`, `getConsents`, `updateConsent` and `deleteConsent`. Client management is rejected by Neon for end users.
+
+### Fixed
+
+- **`/oauth2/token` is no longer answered from the session cache**: the client treated any URL containing `/token` as a `getSession` request. Requests to `/oauth2/token` (and every other `/oauth2/` path) now always reach the server.
 - **`getUserIdentities` falls back to basic identities when `account-info` fails**: Since `0.6.0-beta`, a failed `account-info` lookup failed the whole call. Better Auth 1.7 rejects accounts with no stored provider access token with `400 ACCESS_TOKEN_NOT_FOUND`, which is the case for Google accounts created through `signInWithIdToken` without an `access_token`, so those users could not list any identities. Enrichment is now best-effort per account: a failed lookup logs a warning and returns the identity built from `list-accounts` (without `email` / `name` / `picture`), while session and `list-accounts` errors still return `{ data: null, error }`.
 - **`unlinkIdentity` accepts an identity as `getUserIdentities` returned it**: it looked the identity up by `i.id === identity.identity_id`, which never matched the returned values, so unlinking failed with `identity_not_found`. It now matches and unlinks by `identity_id`.
 
 ### Changed
 
-- **Better Auth `1.7.7` → `1.7.16`**: aligns the legacy SDK with the Better Auth version used by the Neon Auth server and `@neon/auth`.
-- **Better Auth dependencies now use compatible ranges**: published dependencies use `better-auth`, `@better-auth/core`, `@better-auth/oauth-provider`, and `@better-auth/passkey` at `~1.7.16`, `better-call` at `~1.4.5`, and `@better-auth/utils` at `^0.5.1`; `@better-fetch/fetch` remains exactly `1.3.3` as required by Better Auth core. Installs can now float to newer compatible 1.7.x patches, allowing consumers to deduplicate these dependencies with Better Auth UI and other Better Auth packages.
-- **`BETTER_AUTH_VERSION` reports the supported range floor**: `X-Neon-Client-Info` sends the floor of the SDK's Better Auth dependency range, currently `1.7.16`, rather than the version installed in the consuming application. This remains a bare `major.minor.patch` value for the Neon Auth compatibility gate.
 - **BREAKING for code reading `UserIdentity` ids from `getUserIdentities`**: the id fields now follow Supabase's `UserIdentity` semantics. `identity_id` is the identity row key (the Better Auth local `account.id`; it was the provider account id), `id` is the provider-side user id (`account.accountId`; it was the local `account.id`), and `user_id` is the owning user's id (it was the local `account.id`). Pass `identity_id` to `unlinkIdentity`; code that matched on `identity.id` or `identity.user_id` must be updated. `identity_data.provider_id` is unchanged.
 
 ## [0.6.0-beta] - 2026-10-12

@@ -1,5 +1,7 @@
 # @neondatabase/auth-ui
 
+> **⚠️ Deprecated: `@neondatabase/auth-ui` is no longer maintained and has no successor.** Use [Better Auth UI](https://neon.com/docs/auth/reference/ui-components) (`@better-auth-ui/react`) instead. For the rest of the SDK, see [neondatabase/neon-pkgs](https://github.com/neondatabase/neon-pkgs).
+
 [![npm version](https://img.shields.io/npm/v/@neondatabase/auth-ui.svg)](https://www.npmjs.com/package/@neondatabase/auth-ui)
 [![npm downloads](https://img.shields.io/npm/dm/@neondatabase/auth-ui.svg)](https://www.npmjs.com/package/@neondatabase/auth-ui)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0%2B-blue.svg)](https://www.typescriptlang.org/)

@@ -8,6 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.1-beta] - 2026-11-29
+
+### Deprecated
+
+- **`@neondatabase/neon-js` is deprecated** and this is its final release. Use [`@neon/neon-js`](https://github.com/neondatabase/neon-pkgs) instead. The Supabase-style `createClient` is now at `@neon/neon-js/supabase`, and the `gen-types` CLI was dropped.
+
+### Changed
+
+- **`@neondatabase/auth` → `0.7.1-beta`**: picks up the server-side phone number methods on `createNeonAuth()` and the corrected server endpoint paths and methods. See the `@neondatabase/auth` changelog.
+
+## [0.9.0-beta] - 2026-10-21
+
+### Changed
+
+- **`@neondatabase/auth` → `0.7.0-beta`**: picks up the OAuth provider client plugin, the `getUserIdentities` / `unlinkIdentity` fixes and the `UserIdentity` id changes. See the `@neondatabase/auth` changelog.
+
 ## [0.8.0-beta] - 2026-10-12
 
 ### Added

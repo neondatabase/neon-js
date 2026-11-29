@@ -1,5 +1,7 @@
 # @neondatabase/postgrest-js
 
+> **⚠️ Deprecated: `@neondatabase/postgrest-js` is no longer maintained.** Use [`@neon/postgrest-js`](https://github.com/neondatabase/neon-pkgs) instead. See [neondatabase/neon-pkgs](https://github.com/neondatabase/neon-pkgs).
+
 [![npm version](https://img.shields.io/npm/v/@neondatabase/postgrest-js.svg)](https://www.npmjs.com/package/@neondatabase/postgrest-js)
 [![npm downloads](https://img.shields.io/npm/dm/@neondatabase/postgrest-js.svg)](https://www.npmjs.com/package/@neondatabase/postgrest-js)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0%2B-blue.svg)](https://www.typescriptlang.org/)

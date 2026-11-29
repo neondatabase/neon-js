@@ -1,5 +1,14 @@
 # Neon JavaScript SDK
 
+> **⚠️ Deprecated: these `@neondatabase/*` packages are no longer maintained.** They have moved to the `@neon/*` scope in [neondatabase/neon-pkgs](https://github.com/neondatabase/neon-pkgs). This repository receives no further releases.
+>
+> | Deprecated package | Replacement |
+> | --- | --- |
+> | `@neondatabase/auth` | [`@neon/auth`](https://github.com/neondatabase/neon-pkgs) (same subpaths, e.g. `@neon/auth/next`) |
+> | `@neondatabase/neon-js` | [`@neon/neon-js`](https://github.com/neondatabase/neon-pkgs) (the Supabase-style `createClient` is at `@neon/neon-js/supabase`; the `gen-types` CLI was dropped) |
+> | `@neondatabase/postgrest-js` | [`@neon/postgrest-js`](https://github.com/neondatabase/neon-pkgs) |
+> | `@neondatabase/auth-ui` | No successor. Use [Better Auth UI](https://neon.com/docs/auth/reference/ui-components) (`@better-auth-ui/react`). |
+
 [![License](https://img.shields.io/npm/l/@neondatabase/neon-js.svg)](LICENSE)
 
 > The official Neon SDK for building applications - integrates Neon Auth and Neon Data API.

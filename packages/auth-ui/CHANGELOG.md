@@ -4,12 +4,20 @@ All notable changes to `@neondatabase/auth-ui` will be documented in this file.
 
 ## Unreleased
 
+## [0.4.1-beta] - 2026-12-01
+
+### Deprecated
+
+- **`@neondatabase/auth-ui` is deprecated** and this is its final release. It has no successor: use [Better Auth UI](https://neon.com/docs/auth/reference/ui-components) (`@better-auth-ui/react`) instead.
+
 ### Changed
 
-- **Better Auth `1.7.7` → `1.7.16`**: aligns with the Neon Auth server and `@neon/auth`. Published dependencies now use `better-auth` and `@better-auth/passkey` at `~1.7.16`, `better-call` at `~1.4.5`, and `@better-auth/utils` at `^0.5.1`. Installs can float to newer 1.7.x patches, allowing compatible patch updates and deduplication with Better Auth UI and other Better Auth packages.
+- **Better Auth `1.7.6` → `1.7.16`**, aligning with the Neon Auth server and `@neon/auth`. This clears GHSA-965c-763c-88jm (critical) and GHSA-r4xp-prcw-77qf (high), both fixed in `better-auth` `1.7.7`. Published dependencies now use `better-auth` and `@better-auth/passkey` at `~1.7.16`, `better-call` at `~1.4.5` (was `1.4.0`), and `@better-auth/utils` at `^0.5.1` (was `0.4.2`). Installs can float to newer 1.7.x patches, allowing compatible patch updates and deduplication with Better Auth UI and other Better Auth packages.
+- **`zod` `4.5.4` → `4.6.6`**, clearing GHSA-mrhx-c7xc-m3w5 (high).
 
 ### Fixed
 
+- **Peer dependency on `@neondatabase/auth` accepts `0.7.x`**: `0.4.0-beta` peer-required exactly `@neondatabase/auth@0.6.0-beta`, so installing it next to `@neondatabase/auth@0.7.0-beta` produced a peer dependency conflict. It now accepts `0.7.0-beta || ^0.7.1-beta`.
 - **Providers settings card unlink and provider email.** `NeonAuthUIProvider` now translates the provider-side account id that `@daveyplate/better-auth-ui@3.4.0` sends into the local `account.id` Better Auth 1.7 expects, fixing the `ACCOUNT_NOT_FOUND` unlink failure and the missing provider email.
 
 ## [0.4.0-beta] - 2026-10-12
