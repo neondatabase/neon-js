@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **`@neondatabase/auth` → `0.7.1-beta`**: picks up the server-side phone number methods on `createNeonAuth()` and the corrected server endpoint paths and methods. See the `@neondatabase/auth` changelog.
+- **`@neondatabase/postgrest-js` → `0.2.1-beta`**: deprecation notice only, no code changes.
 
 ## [0.9.0-beta] - 2026-10-21
 
