@@ -66,6 +66,8 @@ export abstract class NeonAuthAdapterCore {
     // Preserve user's onSuccess callback if they provided one
     const userOnSuccess = betterAuthClientOptions.fetchOptions?.onSuccess;
     const userOnRequest = betterAuthClientOptions.fetchOptions?.onRequest;
+    const betterAuthBaseURL = betterAuthClientOptions.baseURL?.toString();
+    const betterAuthBasePath = betterAuthClientOptions.basePath;
 
     this.betterAuthOptions = {
       ...betterAuthClientOptions,
@@ -75,7 +77,11 @@ export abstract class NeonAuthAdapterCore {
         throw: false,
         onRequest: (request) => {
           const url = request.url;
-          const method = deriveBetterAuthMethodFromUrl(url.toString());
+          const method = deriveBetterAuthMethodFromUrl(
+            url.toString(),
+            betterAuthBaseURL,
+            betterAuthBasePath
+          );
           if (method) {
             BETTER_AUTH_METHODS_HOOKS[method].onRequest(request);
           }
@@ -110,7 +116,9 @@ export abstract class NeonAuthAdapterCore {
           }
 
           const betterAuthMethod = deriveBetterAuthMethodFromUrl(
-            url.toString()
+            url.toString(),
+            betterAuthBaseURL,
+            betterAuthBasePath
           );
           if (betterAuthMethod) {
             const response = await BETTER_AUTH_METHODS_HOOKS[
@@ -174,7 +182,11 @@ export abstract class NeonAuthAdapterCore {
           const responseData = ctx.data;
 
           // Detect sign-in/sign-up
-          const method = deriveBetterAuthMethodFromUrl(url);
+          const method = deriveBetterAuthMethodFromUrl(
+            url,
+            betterAuthBaseURL,
+            betterAuthBasePath
+          );
           if (method) {
             BETTER_AUTH_METHODS_HOOKS[method].onSuccess(responseData);
           }

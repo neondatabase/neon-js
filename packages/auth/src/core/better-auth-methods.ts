@@ -379,46 +379,43 @@ function isSessionResponseData(
   );
 }
 
-// Routes of the @better-auth/oauth-provider plugin. They are listed by name
-// because a base URL can itself end in `/oauth2`, where any other path under
-// it (`/oauth2/sign-out`, `/oauth2/get-session`) is a normal Better Auth route.
-export const OAUTH2_ENDPOINTS = [
-  'authorize',
-  'token',
-  'consent',
-  'continue',
-  'introspect',
-  'revoke',
-  'userinfo',
-  'register',
-  'end-session',
-  'end-session/confirm',
-  'create-client',
-  'get-client',
-  'get-clients',
-  'update-client',
-  'delete-client',
-  'client/rotate-secret',
-  'public-client',
-  'public-client-prelogin',
-  'get-consent',
-  'get-consents',
-  'update-consent',
-  'delete-consent',
-];
+const OAUTH2_ROUTE_PREFIX = /^\/oauth2(?:\/|$)/;
 
-const OAUTH2_ENDPOINT_TAIL = new RegExp(
-  `/oauth2/(?:${OAUTH2_ENDPOINTS.join('|')})/?$`
-);
+function effectiveBasePath(baseURL?: string, basePath?: string): string {
+  if (baseURL) {
+    const configuredPath = new URL(baseURL, 'http://localhost').pathname.replace(
+      /\/$/,
+      ''
+    );
+    if (configuredPath) return configuredPath;
+  }
+
+  const configuredBasePath = basePath || '/api/auth';
+  return `/${configuredBasePath}`.replaceAll(/\/+/g, '/').replace(/\/$/, '');
+}
+
+function relativeAuthPath(
+  url: string,
+  baseURL?: string,
+  basePath?: string
+): string {
+  const pathname = new URL(url, 'http://localhost').pathname;
+  const effectivePath = effectiveBasePath(baseURL, basePath);
+  if (pathname === effectivePath) return '/';
+  return pathname.startsWith(`${effectivePath}/`)
+    ? pathname.slice(effectivePath.length)
+    : pathname;
+}
 
 export function deriveBetterAuthMethodFromUrl(
-  url: string
+  url: string,
+  baseURL?: string,
+  basePath?: string
 ): keyof typeof BETTER_AUTH_METHODS_HOOKS | undefined {
-  // The OAuth provider's `/oauth2/token` would otherwise match the `/token`
-  // session check below and be answered from the session cache. Only the path
-  // tail is matched, so an `oauth2` host, query string, or earlier path segment
-  // does not suppress classification.
-  if (OAUTH2_ENDPOINT_TAIL.test(new URL(url, 'http://localhost').pathname)) {
+  // Match the plugin namespace relative to Better Auth's configured base path.
+  // This protects future OAuth routes without mistaking an `oauth2` segment in
+  // a database name or custom base path for the plugin namespace.
+  if (OAUTH2_ROUTE_PREFIX.test(relativeAuthPath(url, baseURL, basePath))) {
     return undefined;
   }
   if (url.includes('/sign-in/anonymous')) {

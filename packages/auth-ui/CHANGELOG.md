@@ -4,6 +4,10 @@ All notable changes to `@neondatabase/auth-ui` will be documented in this file.
 
 ## Unreleased
 
+### Changed
+
+- **Better Auth `1.7.7` → `1.7.16`**: aligns with the Neon Auth server and `@neon/auth`. Published dependencies now use `better-auth` and `@better-auth/passkey` at `~1.7.16`, `better-call` at `~1.4.5`, and `@better-auth/utils` at `^0.5.1`. Installs can float to newer 1.7.x patches, allowing compatible patch updates and deduplication with Better Auth UI and other Better Auth packages.
+
 ### Fixed
 
 - **Providers settings card unlink and provider email.** `NeonAuthUIProvider` now translates the provider-side account id that `@daveyplate/better-auth-ui@3.4.0` sends into the local `account.id` Better Auth 1.7 expects, fixing the `ACCOUNT_NOT_FOUND` unlink failure and the missing provider email.

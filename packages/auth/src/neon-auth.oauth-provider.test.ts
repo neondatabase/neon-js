@@ -7,6 +7,7 @@ import {
   beforeEach,
   afterEach,
 } from 'vitest';
+import { getGlobalBroadcastChannel } from 'better-auth/client';
 import { createAuthClient } from './neon-auth';
 import { BetterAuthVanillaAdapter } from './adapters/better-auth-vanilla/better-auth-vanilla-adapter';
 import { BETTER_AUTH_METHODS_CACHE } from './core/better-auth-methods';
@@ -170,5 +171,38 @@ describe('oauth2 client runtime', () => {
     const result = await auth.getSession();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(result.data?.user.id).toBe('u1');
+  });
+
+  test('sign-out under an oauth2 database base clears cache and emits SIGN_OUT', async () => {
+    const now = new Date();
+    BETTER_AUTH_METHODS_CACHE.setCachedSession({
+      session: {
+        id: 's1',
+        userId: 'u1',
+        token: 'tok',
+        expiresAt: new Date(Date.now() + 3_600_000),
+        createdAt: now,
+        updatedAt: now,
+      },
+      user: {
+        id: 'u1',
+        email: 'a@b.com',
+        name: 'A',
+        emailVerified: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+    } as never);
+    const post = vi.spyOn(getGlobalBroadcastChannel(), 'post');
+
+    const auth = createAuthClient('https://ep.example.com/oauth2/auth');
+    await auth.signOut();
+
+    expect(BETTER_AUTH_METHODS_CACHE.getCachedSession()).toBeNull();
+    expect(post).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ trigger: 'SIGNED_OUT' }),
+      })
+    );
   });
 });

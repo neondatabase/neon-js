@@ -80,8 +80,8 @@
     "postcss-import": "16.1.1"
   },
   "dependencies": {
-    "@better-auth/passkey": "1.7.7",
-    "@better-auth/utils": "0.4.2",
+    "@better-auth/passkey": "~1.7.16",
+    "@better-auth/utils": "^0.5.1",
     "@captchafox/react": "^1.10.0",
     "@daveyplate/better-auth-ui": "3.4.0",
     "@hcaptcha/react-hcaptcha": "^1.12.1",
@@ -101,8 +101,8 @@
     "@radix-ui/react-use-callback-ref": "^1.1.1",
     "@radix-ui/react-use-layout-effect": "^1.1.1",
     "@wojtekmaj/react-recaptcha-v3": "^0.1.4",
-    "better-auth": "1.7.7",
-    "better-call": "1.4.0",
+    "better-auth": "~1.7.16",
+    "better-call": "~1.4.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "input-otp": "^1.4.2",
