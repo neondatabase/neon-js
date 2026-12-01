@@ -379,47 +379,31 @@ function isSessionResponseData(
   );
 }
 
-// Routes of the @better-auth/oauth-provider plugin. Keep this list in sync with
-// the plugin for documentation and surface checks; classification below uses
-// the namespace rather than this list so future plugin routes also pass through.
-export const OAUTH2_ENDPOINTS = [
-  'authorize',
-  'token',
-  'consent',
-  'continue',
-  'introspect',
-  'revoke',
-  'userinfo',
-  'register',
-  'end-session',
-  'end-session/confirm',
-  'create-client',
-  'get-client',
-  'get-clients',
-  'update-client',
-  'delete-client',
-  'client/rotate-keys',
-  'client/rotate-secret',
-  'public-client',
-  'public-client-prelogin',
-  'get-consent',
-  'get-consents',
-  'update-consent',
-  'delete-consent',
-];
+const OAUTH2_ROUTE_PREFIX = /^\/oauth2(?:\/|$)/;
 
-const OAUTH2_PATH_SEGMENT = /\/oauth2(?:\/|$)/;
+function relativeAuthPath(url: string, baseURL?: string): string {
+  const pathname = new URL(url, 'http://localhost').pathname;
+  if (!baseURL) return pathname;
+
+  const configuredPath = new URL(baseURL, 'http://localhost').pathname.replace(
+    /\/$/,
+    ''
+  );
+  const basePath = configuredPath || '/api/auth';
+  if (pathname === basePath) return '/';
+  return pathname.startsWith(`${basePath}/`)
+    ? pathname.slice(basePath.length)
+    : pathname;
+}
 
 export function deriveBetterAuthMethodFromUrl(
-  url: string
+  url: string,
+  baseURL?: string
 ): keyof typeof BETTER_AUTH_METHODS_HOOKS | undefined {
-  // Any OAuth provider route must bypass session classification. Matching the
-  // pathname namespace instead of today's route list also protects routes added
-  // by later compatible Better Auth patches. A Better Auth base path literally
-  // named `/oauth2` bypasses the cache too, which is conservative: the request
-  // still reaches the server instead of risking an OAuth request being answered
-  // as a session lookup.
-  if (OAUTH2_PATH_SEGMENT.test(new URL(url, 'http://localhost').pathname)) {
+  // Match the plugin namespace relative to Better Auth's configured base path.
+  // This protects future OAuth routes without mistaking an `oauth2` segment in
+  // a database name or custom base path for the plugin namespace.
+  if (OAUTH2_ROUTE_PREFIX.test(relativeAuthPath(url, baseURL))) {
     return undefined;
   }
   if (url.includes('/sign-in/anonymous')) {

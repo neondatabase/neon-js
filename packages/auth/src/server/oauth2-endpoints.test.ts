@@ -3,7 +3,7 @@ import { memoryAdapter } from 'better-auth/adapters/memory';
 import { jwt } from 'better-auth/plugins/jwt';
 import { oauthProvider } from '@better-auth/oauth-provider';
 import { describe, expect, test } from 'vitest';
-import { OAUTH2_ENDPOINTS } from '../core/better-auth-methods';
+import { deriveBetterAuthMethodFromUrl } from '../core/better-auth-methods';
 
 const auth = betterAuth({
   baseURL: 'http://localhost',
@@ -28,12 +28,23 @@ for (const route of Object.values(auth.api as unknown as Record<string, unknown>
   routes.set(path, known);
 }
 
-describe('OAUTH2_ENDPOINTS matches the oauthProvider plugin routes', () => {
-  test('lists exactly the plugin /oauth2/ routes', () => {
-    const pluginNames = [...routes.keys()]
-      .map((path) => path.slice('/oauth2/'.length))
-      .toSorted();
-    expect(pluginNames.filter((n) => n.includes(':'))).toEqual([]);
-    expect(OAUTH2_ENDPOINTS.toSorted()).toEqual(pluginNames);
+const bases = [
+  'https://plain.example.com/api/auth',
+  'https://ep.example.com/oauth2/auth',
+];
+
+describe('oauthProvider plugin routes bypass session classification', () => {
+  test('discovers plugin routes', () => {
+    expect(routes.size).toBeGreaterThan(0);
+  });
+
+  test.each(
+    [...routes.keys()].flatMap((path) =>
+      bases.map((baseURL) => ({ baseURL, path }))
+    )
+  )('$baseURL$path', ({ baseURL, path }) => {
+    expect(deriveBetterAuthMethodFromUrl(`${baseURL}${path}`, baseURL)).toBe(
+      undefined
+    );
   });
 });
