@@ -49,26 +49,27 @@ describe('deriveBetterAuthMethodFromUrl', () => {
     'https://ep.example.com/oauth2/auth/oauth2/token',
     'https://a.example.com/api/auth/oauth2/client/rotate-secret',
     'https://a.example.com/api/auth/oauth2/end-session/confirm',
+    'https://a.example.com/api/auth/oauth2/some-future-route/token',
   ])('%s is not a session method', (url) => {
     expect(deriveBetterAuthMethodFromUrl(url)).toBeUndefined();
   });
 
-  test('a database named oauth2 does not suppress classification', () => {
+  test('an oauth2 path segment conservatively bypasses session classification', () => {
     expect(
       deriveBetterAuthMethodFromUrl(
         'https://ep.example.com/oauth2/auth/get-session'
       )
-    ).toBe('getSession');
+    ).toBeUndefined();
     expect(
       deriveBetterAuthMethodFromUrl('https://ep.example.com/oauth2/auth/token')
-    ).toBe('getSession');
+    ).toBeUndefined();
   });
 
   test.each([
-    ['https://x.example.com/oauth2/sign-out', 'signOut'],
-    ['https://x.example.com/oauth2/get-session', 'getSession'],
-  ])('a base URL ending in /oauth2: %s -> %s', (url, expected) => {
-    expect(deriveBetterAuthMethodFromUrl(url)).toBe(expected);
+    'https://x.example.com/oauth2/sign-out',
+    'https://x.example.com/oauth2/get-session',
+  ])('a base URL ending in /oauth2 bypasses the session cache: %s', (url) => {
+    expect(deriveBetterAuthMethodFromUrl(url)).toBeUndefined();
   });
 
   test('a trailing slash on an oauth2 endpoint is still not a session method', () => {

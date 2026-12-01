@@ -379,9 +379,9 @@ function isSessionResponseData(
   );
 }
 
-// Routes of the @better-auth/oauth-provider plugin. They are listed by name
-// because a base URL can itself end in `/oauth2`, where any other path under
-// it (`/oauth2/sign-out`, `/oauth2/get-session`) is a normal Better Auth route.
+// Routes of the @better-auth/oauth-provider plugin. Keep this list in sync with
+// the plugin for documentation and surface checks; classification below uses
+// the namespace rather than this list so future plugin routes also pass through.
 export const OAUTH2_ENDPOINTS = [
   'authorize',
   'token',
@@ -408,18 +408,18 @@ export const OAUTH2_ENDPOINTS = [
   'delete-consent',
 ];
 
-const OAUTH2_ENDPOINT_TAIL = new RegExp(
-  `/oauth2/(?:${OAUTH2_ENDPOINTS.join('|')})/?$`
-);
+const OAUTH2_PATH_SEGMENT = /\/oauth2(?:\/|$)/;
 
 export function deriveBetterAuthMethodFromUrl(
   url: string
 ): keyof typeof BETTER_AUTH_METHODS_HOOKS | undefined {
-  // The OAuth provider's `/oauth2/token` would otherwise match the `/token`
-  // session check below and be answered from the session cache. Only the path
-  // tail is matched, so an `oauth2` host, query string, or earlier path segment
-  // does not suppress classification.
-  if (OAUTH2_ENDPOINT_TAIL.test(new URL(url, 'http://localhost').pathname)) {
+  // Any OAuth provider route must bypass session classification. Matching the
+  // pathname namespace instead of today's route list also protects routes added
+  // by later compatible Better Auth patches. A Better Auth base path literally
+  // named `/oauth2` bypasses the cache too, which is conservative: the request
+  // still reaches the server instead of risking an OAuth request being answered
+  // as a session lookup.
+  if (OAUTH2_PATH_SEGMENT.test(new URL(url, 'http://localhost').pathname)) {
     return undefined;
   }
   if (url.includes('/sign-in/anonymous')) {

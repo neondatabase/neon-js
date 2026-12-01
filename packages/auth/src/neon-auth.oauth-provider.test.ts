@@ -144,7 +144,7 @@ describe('oauth2 client runtime', () => {
     expect(result.data).toEqual({ redirect_uri: 'https://rp.example.com/cb' });
   });
 
-  test('a database named oauth2 still serves getSession from the cache', async () => {
+  test('an oauth2 base path conservatively bypasses the session cache', async () => {
     const now = new Date();
     const cached = {
       session: {
@@ -167,8 +167,10 @@ describe('oauth2 client runtime', () => {
     BETTER_AUTH_METHODS_CACHE.setCachedSession(cached as never);
 
     const auth = createAuthClient('https://ep.example.com/oauth2/auth');
-    const result = await auth.getSession();
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(result.data?.user.id).toBe('u1');
+    await auth.getSession();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(lastCall().url).toBe(
+      'https://ep.example.com/oauth2/auth/get-session'
+    );
   });
 });
