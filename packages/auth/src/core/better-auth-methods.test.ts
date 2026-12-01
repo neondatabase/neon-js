@@ -49,6 +49,45 @@ describe('deriveBetterAuthMethodFromUrl', () => {
   });
 
   test.each([
+    {
+      name: 'no base',
+      url: 'https://app.example.com/api/auth/oauth2/token',
+      baseURL: undefined,
+      basePath: undefined,
+    },
+    {
+      name: 'pathless base',
+      url: 'https://app.example.com/api/auth/oauth2/token',
+      baseURL: 'https://app.example.com',
+      basePath: undefined,
+    },
+    {
+      name: 'relative base',
+      url: 'https://app.example.com/relative/auth/oauth2/token',
+      baseURL: '/relative/auth',
+      basePath: undefined,
+    },
+    {
+      name: 'custom basePath',
+      url: 'https://app.example.com/custom/auth/oauth2/token',
+      baseURL: undefined,
+      basePath: '/custom/auth',
+    },
+  ])('$name resolves the effective base path', ({ url, baseURL, basePath }) => {
+    expect(
+      deriveBetterAuthMethodFromUrl(url, baseURL, basePath)
+    ).toBeUndefined();
+  });
+
+  test('an unlisted oauth2 route bypasses handling with no configured base', () => {
+    expect(
+      deriveBetterAuthMethodFromUrl(
+        'https://app.example.com/api/auth/oauth2/some-future-route/token'
+      )
+    ).toBeUndefined();
+  });
+
+  test.each([
     'https://a.example.com/api/auth/oauth2/token',
     'https://ep.example.com/oauth2/auth/oauth2/token',
     'https://a.example.com/api/auth/oauth2/client/rotate-secret',
@@ -72,6 +111,17 @@ describe('deriveBetterAuthMethodFromUrl', () => {
     expect(
       classify('https://ep.example.com/oauth2/auth/token', oauth2DatabaseBase)
     ).toBe('getSession');
+  });
+
+  test.each([
+    'https://ep.example.com/oauth2/auth',
+    'https://ep.example.com/api/oauth2/auth',
+    'https://ep.example.com/oauth2/auth/',
+  ])('session mutations remain classified under base %s', (base) => {
+    const normalizedBase = base.replace(/\/$/, '');
+    expect(classify(`${normalizedBase}/sign-in/email`, base)).toBe('signIn');
+    expect(classify(`${normalizedBase}/update-user`, base)).toBe('updateUser');
+    expect(classify(`${normalizedBase}/sign-out`, base)).toBe('signOut');
   });
 
   test.each([

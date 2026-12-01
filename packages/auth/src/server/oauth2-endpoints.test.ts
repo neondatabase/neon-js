@@ -43,8 +43,8 @@ describe('oauthProvider plugin routes bypass session classification', () => {
       bases.map((baseURL) => ({ baseURL, path }))
     )
   )('$baseURL$path', ({ baseURL, path }) => {
-    expect(deriveBetterAuthMethodFromUrl(`${baseURL}${path}`, baseURL)).toBe(
-      undefined
-    );
+    expect(
+      deriveBetterAuthMethodFromUrl(`${baseURL}${path}`, baseURL)
+    ).toBeUndefined();
   });
 });

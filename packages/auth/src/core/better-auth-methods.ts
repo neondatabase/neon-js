@@ -381,29 +381,41 @@ function isSessionResponseData(
 
 const OAUTH2_ROUTE_PREFIX = /^\/oauth2(?:\/|$)/;
 
-function relativeAuthPath(url: string, baseURL?: string): string {
-  const pathname = new URL(url, 'http://localhost').pathname;
-  if (!baseURL) return pathname;
+function effectiveBasePath(baseURL?: string, basePath?: string): string {
+  if (baseURL) {
+    const configuredPath = new URL(baseURL, 'http://localhost').pathname.replace(
+      /\/$/,
+      ''
+    );
+    if (configuredPath) return configuredPath;
+  }
 
-  const configuredPath = new URL(baseURL, 'http://localhost').pathname.replace(
-    /\/$/,
-    ''
-  );
-  const basePath = configuredPath || '/api/auth';
-  if (pathname === basePath) return '/';
-  return pathname.startsWith(`${basePath}/`)
-    ? pathname.slice(basePath.length)
+  const configuredBasePath = basePath || '/api/auth';
+  return `/${configuredBasePath}`.replaceAll(/\/+/g, '/').replace(/\/$/, '');
+}
+
+function relativeAuthPath(
+  url: string,
+  baseURL?: string,
+  basePath?: string
+): string {
+  const pathname = new URL(url, 'http://localhost').pathname;
+  const effectivePath = effectiveBasePath(baseURL, basePath);
+  if (pathname === effectivePath) return '/';
+  return pathname.startsWith(`${effectivePath}/`)
+    ? pathname.slice(effectivePath.length)
     : pathname;
 }
 
 export function deriveBetterAuthMethodFromUrl(
   url: string,
-  baseURL?: string
+  baseURL?: string,
+  basePath?: string
 ): keyof typeof BETTER_AUTH_METHODS_HOOKS | undefined {
   // Match the plugin namespace relative to Better Auth's configured base path.
   // This protects future OAuth routes without mistaking an `oauth2` segment in
   // a database name or custom base path for the plugin namespace.
-  if (OAUTH2_ROUTE_PREFIX.test(relativeAuthPath(url, baseURL))) {
+  if (OAUTH2_ROUTE_PREFIX.test(relativeAuthPath(url, baseURL, basePath))) {
     return undefined;
   }
   if (url.includes('/sign-in/anonymous')) {
