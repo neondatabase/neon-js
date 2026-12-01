@@ -398,6 +398,7 @@ export const OAUTH2_ENDPOINTS = [
   'get-clients',
   'update-client',
   'delete-client',
+  'client/rotate-keys',
   'client/rotate-secret',
   'public-client',
   'public-client-prelogin',
