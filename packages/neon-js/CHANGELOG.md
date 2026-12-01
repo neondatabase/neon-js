@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.9.1-beta] - 2026-11-29
+## [0.9.1-beta] - 2026-12-01
 
 ### Deprecated
 
@@ -16,8 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **`@neondatabase/auth` → `0.7.1-beta`**: picks up the server-side phone number methods on `createNeonAuth()` and the corrected server endpoint paths and methods. See the `@neondatabase/auth` changelog.
+- **`@neondatabase/auth` → `0.7.1-beta`**: picks up the server-side phone number methods on `createNeonAuth()`, the corrected server endpoint paths and methods, the base-path-relative OAuth route classification, and Better Auth `1.7.16` with compatible `~1.7.16` ranges (clearing GHSA-965c-763c-88jm and GHSA-r4xp-prcw-77qf). See the `@neondatabase/auth` changelog.
 - **`@neondatabase/postgrest-js` → `0.2.1-beta`**: deprecation notice only, no code changes.
+- **`zod` dependency `4.1.12` → `4.6.6`**, clearing GHSA-mrhx-c7xc-m3w5 (high).
 
 ## [0.9.0-beta] - 2026-10-21
 
