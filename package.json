@@ -52,6 +52,7 @@
   "dependencies": {},
   "pnpm": {
     "overrides": {
+      "cross-spawn": "7.1.0",
       "better-auth": "1.7.16",
       "@better-auth/core": "1.7.16",
       "@better-auth/drizzle-adapter": "1.7.16",
