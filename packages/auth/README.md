@@ -1,5 +1,7 @@
 # @neondatabase/auth
 
+> **⚠️ Deprecated: `@neondatabase/auth` is no longer maintained.** Use [`@neon/auth`](https://github.com/neondatabase/neon-pkgs) instead. Most subpaths carry over, e.g. `@neondatabase/auth/next` becomes `@neon/auth/next`, but the UI subpaths (`react/ui`, `react/ui/server`, `ui/css`, `ui/tailwind`) were removed in favour of [Better Auth UI](https://neon.com/docs/auth/reference/ui-components) (`@better-auth-ui/react`). See [neondatabase/neon-pkgs](https://github.com/neondatabase/neon-pkgs).
+
 [![npm version](https://img.shields.io/npm/v/@neondatabase/auth.svg)](https://www.npmjs.com/package/@neondatabase/auth)
 [![npm downloads](https://img.shields.io/npm/dm/@neondatabase/auth.svg)](https://www.npmjs.com/package/@neondatabase/auth)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0%2B-blue.svg)](https://www.typescriptlang.org/)
