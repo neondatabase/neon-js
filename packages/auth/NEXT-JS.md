@@ -465,9 +465,9 @@ export default function LoginPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const isOAuthVisit = params.has('client_id');
-    // `login` and `create` ask the user to sign in again, so continuing would come back here.
+    // `login`, `create`, and `select_account` ask the user to sign in again, so continuing would loop.
     const mustSignInAgain =
-      isOAuthVisit && /\b(login|create)\b/.test(params.get('prompt') ?? '');
+      isOAuthVisit && /\b(login|create|select_account)\b/.test(params.get('prompt') ?? '');
 
     (async () => {
       try {
