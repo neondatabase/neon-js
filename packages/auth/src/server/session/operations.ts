@@ -271,6 +271,7 @@ export async function fetchSessionWithCookie(
       Cookie: `${cookieName}=${cookieValue}`,
     }),
     signal: AbortSignal.timeout(3000), // 3s timeout
+    redirect: 'manual',
   });
 
   if (!response.ok) {
