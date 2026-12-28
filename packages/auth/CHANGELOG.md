@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.7.1-beta] - 2026-12-01
+## [0.8.0-beta] - 2026-12-28
 
 ### Deprecated
 
@@ -30,8 +30,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`zod` `4.5.4` → `4.6.6`**, clearing GHSA-mrhx-c7xc-m3w5 (high).
 - **Better Auth dependencies use compatible ranges**: published dependencies use `better-auth`, `@better-auth/core` and `@better-auth/oauth-provider` at `~1.7.16`, `better-call` at `~1.4.5` (was `1.4.0`), and `@better-auth/utils` at `^0.5.1` (was `0.4.2`); `@better-fetch/fetch` is pinned to exactly `1.3.3` (was `1.3.2`), as required by Better Auth core. Installs can float to newer compatible 1.7.x patches, so consumers can deduplicate these dependencies with Better Auth UI and other Better Auth packages.
 - **`BETTER_AUTH_VERSION` reports the supported range floor**: `X-Neon-Client-Info` sends the floor of the SDK's Better Auth dependency range, currently `1.7.16`, rather than the version installed in the consuming application. This remains a bare `major.minor.patch` value for the Neon Auth compatibility gate.
-- **`@neondatabase/auth-ui` dependency → `0.4.1-beta`**, which accepts `@neondatabase/auth` `0.7.x` as its peer.
+- **`@neondatabase/auth-ui` dependency → `0.5.0-beta`**, which accepts `@neondatabase/auth` `0.7.0-beta` and `0.8.0-beta` as its peer.
 - **Development only**: the `next` dev dependency used by the test suite moves to `16.4.1` (GHSA-2464-fhr4-w9xw, GHSA-673q-mjm6-r5xr, GHSA-p3m5-59mp-jv5r). The optional `next` peer range (`>=16.0.0`) is unchanged; Next.js apps should upgrade to `16.4.1` or later.
+- **Development only**: the repository's build and test tooling pins `cross-spawn` `7.1.1`, `domutils` `4.1.0` and `vite` `7.3.8` through root `pnpm.overrides`. These overrides are not published and do not change the dependencies your application installs.
 
 ## [0.7.0-beta] - 2026-10-21
 
