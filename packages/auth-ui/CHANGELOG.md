@@ -4,7 +4,7 @@ All notable changes to `@neondatabase/auth-ui` will be documented in this file.
 
 ## Unreleased
 
-## [0.4.1-beta] - 2026-12-01
+## [0.5.0-beta] - 2026-12-28
 
 ### Deprecated
 
@@ -17,7 +17,7 @@ All notable changes to `@neondatabase/auth-ui` will be documented in this file.
 
 ### Fixed
 
-- **Peer dependency on `@neondatabase/auth` accepts `0.7.x`**: `0.4.0-beta` peer-required exactly `@neondatabase/auth@0.6.0-beta`, so installing it next to `@neondatabase/auth@0.7.0-beta` produced a peer dependency conflict. It now accepts `0.7.0-beta || ^0.7.1-beta`.
+- **Peer dependency on `@neondatabase/auth` accepts `0.7.0-beta` and `0.8.0-beta`**: `0.4.0-beta` peer-required exactly `@neondatabase/auth@0.6.0-beta`, so installing it next to `@neondatabase/auth@0.7.0-beta` produced a peer dependency conflict. It now accepts `0.7.0-beta || ^0.8.0-beta`.
 - **Providers settings card unlink and provider email.** `NeonAuthUIProvider` now translates the provider-side account id that `@daveyplate/better-auth-ui@3.4.0` sends into the local `account.id` Better Auth 1.7 expects, fixing the `ACCOUNT_NOT_FOUND` unlink failure and the missing provider email.
 
 ## [0.4.0-beta] - 2026-10-12
