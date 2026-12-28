@@ -17,7 +17,7 @@ import {
 } from './better-auth-methods';
 import { anonymousTokenClient } from '../plugins/anonymous-token';
 import { injectClientInfo } from '../utils/client-info';
-import { isServer } from '../utils/browser';
+import { isBrowserPage } from '../utils/browser';
 import type { BetterAuthInstance } from '../types';
 import { normalizeBetterAuthError } from './better-auth-helpers';
 import { fetchLinkResult } from './link-result';
@@ -91,7 +91,7 @@ export abstract class NeonAuthAdapterCore {
         },
         customFetchImpl: async (url, init) => {
           const headers = injectClientInfo(init?.headers);
-          const send = isServer() ? fetchLinkResult : fetch;
+          const send = isBrowserPage() ? fetch : fetchLinkResult;
           // Skip deduplication if X-Force-Fetch header is present
           if (headers.has(FORCE_FETCH_HEADER)) {
             headers.delete(FORCE_FETCH_HEADER);

@@ -5,7 +5,15 @@
  */
 import { once } from 'node:events';
 import { createServer, type RequestListener } from 'node:http';
-import { beforeEach, describe, expect, onTestFinished, test } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  onTestFinished,
+  test,
+  vi,
+} from 'vitest';
 import { NEON_AUTH_SESSION_VERIFIER_PARAM_NAME } from '@/core/constants';
 import { createAuthClient } from '@/neon-auth';
 import { authApiHandler } from '@/next/server/handler';
@@ -165,5 +173,76 @@ describe('does not follow the redirect', () => {
     );
     expect(data).toEqual({ status: true, user: null });
     expect(internalHits).toEqual([]);
+  });
+});
+
+describe('createAuthClient outside a browser page', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const runtimes: [string, Record<string, unknown>][] = [
+    ['Node.js', {}],
+    [
+      'a worker runtime with location and no window',
+      { location: new URL(APP) },
+    ],
+    [
+      'a worker runtime with self and WorkerGlobalScope',
+      {
+        self: globalThis,
+        WorkerGlobalScope: function WorkerGlobalScope() {},
+        location: new URL(APP),
+      },
+    ],
+    [
+      'Deno with a window',
+      { Deno: {}, window: globalThis, location: new URL(APP) },
+    ],
+    [
+      'Deno with a window and a document',
+      { Deno: {}, window: globalThis, document: {} },
+    ],
+    ['Bun', { Bun: {} }],
+    [
+      'React Native',
+      { window: globalThis, navigator: { product: 'ReactNative' } },
+    ],
+    ['a window that is not the global object', { window: {}, document: {} }],
+  ];
+
+  test.each(runtimes)(
+    'does not follow the redirect in %s',
+    async (_, globals) => {
+      const client = createAuthClient(baseUrl);
+      for (const [name, value] of Object.entries(globals))
+        vi.stubGlobal(name, value);
+      const { data } = await client.verifyEmail(
+        { query: { token: 'a', callbackURL: internalUrl } },
+        { headers: { origin: APP } }
+      );
+      expect(data).toEqual({ status: true, user: null });
+      expect(internalHits).toEqual([]);
+    }
+  );
+
+  test('a browser page sends the request with fetch as it is', async () => {
+    const client = createAuthClient(baseUrl);
+    vi.stubGlobal('window', globalThis);
+    vi.stubGlobal('document', {});
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(Response.json({ status: true, user: null }));
+    onTestFinished(() => fetchSpy.mockRestore());
+    await client.verifyEmail(
+      { query: { token: 'a', callbackURL: internalUrl } },
+      { headers: { origin: APP } }
+    );
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchSpy.mock.calls[0];
+    expect(new URL(String(url)).searchParams.get('callbackURL')).toBe(
+      internalUrl
+    );
+    expect(init?.redirect).toBeUndefined();
   });
 });
