@@ -41,6 +41,7 @@ async function listen(listener: RequestListener) {
 }
 
 let internalHits: string[];
+let authHits: string[];
 let internalUrl: string;
 let baseUrl: string;
 
@@ -53,7 +54,9 @@ beforeEach(async () => {
       .end('internal secret');
   });
   internalUrl = `http://localhost:${internalPort}/internal/admin?x=1`;
-  const authPort = await listen((_, response) => {
+  authHits = [];
+  const authPort = await listen((request, response) => {
+    authHits.push(new URL(request.url ?? '', 'http://neon.auth').pathname);
     response.writeHead(302, { location: internalUrl }).end();
   });
   baseUrl = `http://127.0.0.1:${authPort}/neondb/auth`;
@@ -85,6 +88,7 @@ describe('returns the redirect to the browser', () => {
       internalUrl,
     ]);
     expect(await response.text()).not.toContain('internal secret');
+    expect(authHits).toEqual(['/neondb/auth/verify-email']);
     expect(internalHits).toEqual([]);
   });
 
@@ -98,6 +102,7 @@ describe('returns the redirect to the browser', () => {
       internalUrl,
     ]);
     expect(await response.text()).not.toContain('internal secret');
+    expect(authHits).toEqual(['/neondb/auth/verify-email']);
     expect(internalHits).toEqual([]);
   });
 });
@@ -116,6 +121,11 @@ describe('does not follow the redirect', () => {
       cookieSecret: SECRET,
     });
     expect(result.action).toBe('redirect_login');
+    // The session cache looks the session up first, then the proxy does.
+    expect(authHits).toEqual([
+      '/neondb/auth/get-session',
+      '/neondb/auth/get-session',
+    ]);
     expect(internalHits).toEqual([]);
   });
 
@@ -128,6 +138,7 @@ describe('does not follow the redirect', () => {
       },
     });
     expect(await exchangeOAuthToken(request, baseUrl, SECRET)).toBeNull();
+    expect(authHits).toEqual(['/neondb/auth/get-session']);
     expect(internalHits).toEqual([]);
   });
 
@@ -135,6 +146,7 @@ describe('does not follow the redirect', () => {
     await expect(
       fetchSessionWithCookie(`${NEON_AUTH_SESSION_COOKIE_NAME}=token`, baseUrl)
     ).rejects.toThrow(/302/);
+    expect(authHits).toEqual(['/neondb/auth/get-session']);
     expect(internalHits).toEqual([]);
   });
 
@@ -156,13 +168,34 @@ describe('does not follow the redirect', () => {
       query: { token: 'a', callbackURL: internalUrl },
     });
     expect(error).toBeNull();
+    expect(authHits).toEqual(['/neondb/auth/verify-email']);
     expect(internalHits).toEqual([]);
   });
 
   test('in auth.magicLink.verify of a server function', async () => {
-    await server().magicLink.verify({
+    const { error } = await server().magicLink.verify({
       query: { token: 'a', callbackURL: internalUrl },
     });
+    expect(error).toBeNull();
+    expect(authHits).toEqual(['/neondb/auth/magic-link/verify']);
+    expect(internalHits).toEqual([]);
+  });
+
+  test('in a server function without a callbackURL', async () => {
+    const { data, error } = await server().listAccounts();
+    expect(data).toBeNull();
+    expect(error).toMatchObject({ status: 302 });
+    expect(authHits).toEqual(['/neondb/auth/list-accounts']);
+    expect(internalHits).toEqual([]);
+  });
+
+  test('in a client in Node.js without a callbackURL', async () => {
+    await expect(
+      createAuthClient(baseUrl).$fetch('/list-accounts', {
+        headers: { origin: APP },
+      })
+    ).rejects.toMatchObject({ status: 302 });
+    expect(authHits).toEqual(['/neondb/auth/list-accounts']);
     expect(internalHits).toEqual([]);
   });
 
@@ -172,9 +205,35 @@ describe('does not follow the redirect', () => {
       { headers: { origin: APP } }
     );
     expect(data).toEqual({ status: true, user: null });
+    expect(authHits).toEqual(['/neondb/auth/verify-email']);
     expect(internalHits).toEqual([]);
   });
 });
+
+test.each([301, 303, 307, 308])(
+  'a server function returns the result of a link that Neon Auth answers with %i',
+  async (status) => {
+    const port = await listen((_, response) => {
+      response
+        .writeHead(status, { location: `${internalUrl}&error=INVALID_TOKEN` })
+        .end();
+    });
+    const { data, error } = await createAuthServer({
+      baseUrl: `http://127.0.0.1:${port}/neondb/auth`,
+      cookieSecret: SECRET,
+      context: () => ({
+        getCookies: () => '',
+        setCookie: () => {},
+        getHeader: () => null,
+        getOrigin: () => APP,
+        getFramework: () => 'test',
+      }),
+    }).verifyEmail({ query: { token: 'a', callbackURL: internalUrl } });
+    expect(data).toBeNull();
+    expect(error).toMatchObject({ code: 'bad_jwt', status: 401 });
+    expect(internalHits).toEqual([]);
+  }
+);
 
 describe('createAuthClient outside a browser page', () => {
   afterEach(() => {
@@ -222,6 +281,7 @@ describe('createAuthClient outside a browser page', () => {
         { headers: { origin: APP } }
       );
       expect(data).toEqual({ status: true, user: null });
+      expect(authHits).toEqual(['/neondb/auth/verify-email']);
       expect(internalHits).toEqual([]);
     }
   );

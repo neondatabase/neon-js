@@ -1,10 +1,11 @@
 /**
- * `fetch` for a request to Neon Auth that no browser is behind.
+ * `fetch` for a request to Neon Auth that no browser page is behind.
  *
- * With a `callbackURL`, Neon Auth answers the endpoint of an email link with a redirect
- * that sends the browser to the next page. A server has no use for that page and must
- * not request it, so this returns the result or the error of the link as JSON, with the
- * session cookies.
+ * It never follows a redirect: the target is meant for a browser, and a server must not
+ * request it. With a `callbackURL`, Neon Auth answers the endpoint of an email link with a
+ * redirect that sends the browser to the next page, so for those links this returns the
+ * result or the error of the link as JSON, with the session cookies. Any other redirect is
+ * returned as it is.
  */
 export async function fetchLinkResult(
   input: string | URL | Request,
@@ -12,7 +13,7 @@ export async function fetchLinkResult(
 ): Promise<Response> {
   const href = input instanceof Request ? input.url : input;
   // A server cannot request a relative URL; leave that error to `fetch`.
-  if (!URL.canParse(href)) return fetch(input, init);
+  if (!URL.canParse(href)) return fetch(input, { ...init, redirect: 'manual' });
   const url = new URL(href);
   const { searchParams } = url;
   const isMagicLink = url.pathname.endsWith('/magic-link/verify');
@@ -22,7 +23,7 @@ export async function fetchLinkResult(
     // and sets no session cookie.
     for (const name of MAGIC_LINK_CALLBACKS) searchParams.delete(name);
   } else if (callbackURL === null) {
-    return fetch(input, init);
+    return fetch(input, { ...init, redirect: 'manual' });
   } else {
     searchParams.set('callbackURL', withoutError(callbackURL));
   }
@@ -32,7 +33,9 @@ export async function fetchLinkResult(
     { ...init, redirect: 'manual' }
   );
   const location = response.headers.get('location');
-  if (!location || response.status !== 302) return response;
+  if (!location || response.status < 300 || response.status >= 400) {
+    return response;
+  }
 
   const code = new URL(location, url).searchParams.get('error');
   const headers = new Headers(response.headers);
