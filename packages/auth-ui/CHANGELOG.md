@@ -4,6 +4,12 @@ All notable changes to `@neondatabase/auth-ui` will be documented in this file.
 
 ## Unreleased
 
+## [0.5.1-beta] - 2026-12-29
+
+### Changed
+
+- **Peer dependency on `@neondatabase/auth` accepts `0.8.1-beta`** (`0.7.0-beta || ^0.8.0-beta || ^0.8.1-beta`), so it installs next to `@neondatabase/auth@0.8.1-beta` without a peer dependency conflict.
+
 ## [0.5.0-beta] - 2026-12-28
 
 ### Deprecated

@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.1-beta] - 2026-12-29
+
 ### Security
 
 - **Server-side requests to Neon Auth no longer follow redirects** (internal reference: LKB-29364). Server-side code in this package (the auth proxy and Next.js route handler, middleware, server functions and `createAuthClient()` outside a browser) could follow redirects from Neon Auth to unintended internal addresses. Redirects are now returned to the browser, and server-side calls return the result instead. All applications that use this package on a server should upgrade. If you cannot upgrade yet, disable `allow_localhost` on your production Neon Auth projects.
@@ -16,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Auth links through your app redirect the browser**: the auth proxy now returns redirects from Neon Auth, such as the ones of email verification and password reset links under `/api/auth`, with their status and `Location`, so the browser goes to the `callbackURL` and keeps the session cookie. A callback path that Neon Auth resolved against its own host is returned as a path of your app.
 - **`verifyEmail()` and `magicLink.verify()` with a `callbackURL` in server functions** return the result: a valid token succeeds and sets the session cookie, and an invalid or expired one returns its error. `callbackURL` does not navigate on a server, so redirect the user yourself. The same applies to `verifyEmail()` and `magicLink.verify()` of `createAuthClient()` outside a browser page.
+
+### Known limitations
+
+- **`verifyEmail()` with a `callbackURL` fails inside a browser Web Worker or Service Worker**, because redirects from Neon Auth are no longer followed there.
 
 ## [0.8.0-beta] - 2026-12-28
 

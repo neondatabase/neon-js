@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.1-beta] - 2026-12-29
+
+### Changed
+
+- **`@neondatabase/auth` → `0.8.1-beta`**: picks up its security fix for server-side requests to Neon Auth. See the `@neondatabase/auth` changelog.
+
 ## [0.10.0-beta] - 2026-12-28
 
 ### Deprecated
