@@ -14,6 +14,7 @@ import { validateSessionData } from '@/server/session/validator';
 import { NEON_AUTH_SESSION_COOKIE_NAME, NEON_AUTH_SESSION_DATA_COOKIE_NAME } from './constants';
 import { mintSessionDataFromResponse } from './session/minting';
 import { normalizeBetterAuthError } from '@/core/better-auth-helpers';
+import { fetchLinkResult } from '@/core/link-result';
 import type { NeonAuthLogger, ResolvedNeonAuthLogging } from './logger';
 import { resolveLog } from './logger';
 import { classifyFetchFailure } from './network-error';
@@ -175,7 +176,7 @@ export function createAuthServer(
 
     let response: Response;
     try {
-      response = await fetch(url.toString(), {
+      response = await fetchLinkResult(url.toString(), {
         method,
         headers: injectClientInfo(headers),
         body: requestBody,

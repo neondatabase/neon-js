@@ -17,8 +17,10 @@ import {
 } from './better-auth-methods';
 import { anonymousTokenClient } from '../plugins/anonymous-token';
 import { injectClientInfo } from '../utils/client-info';
+import { isBrowserPage } from '../utils/browser';
 import type { BetterAuthInstance } from '../types';
 import { normalizeBetterAuthError } from './better-auth-helpers';
+import { fetchLinkResult } from './link-result';
 
 export interface NeonAuthAdapterCoreAuthOptions extends Omit<
   BetterAuthClientOptions,
@@ -89,10 +91,11 @@ export abstract class NeonAuthAdapterCore {
         },
         customFetchImpl: async (url, init) => {
           const headers = injectClientInfo(init?.headers);
+          const send = isBrowserPage() ? fetch : fetchLinkResult;
           // Skip deduplication if X-Force-Fetch header is present
           if (headers.has(FORCE_FETCH_HEADER)) {
             headers.delete(FORCE_FETCH_HEADER);
-            const response = await fetch(url, { ...init, headers });
+            const response = await send(url, { ...init, headers });
 
             // Check for HTTP errors. Route through normalizeBetterAuthError
             // so consumers always get a typed AuthApiError with `.status` + `.code`.
@@ -136,7 +139,7 @@ export abstract class NeonAuthAdapterCore {
 
           const response =
             await BETTER_AUTH_METHODS_IN_FLIGHT_REQUESTS.deduplicate(key, () =>
-              fetch(url, { ...init, headers })
+              send(url, { ...init, headers })
             );
 
           // Check for HTTP errors before returning. Route through
